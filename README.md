@@ -1,7 +1,6 @@
 # Auto MPG Eval App
 
 Small Node.js web app for looking up automaker brands and estimated vehicle MPG.
-This project is intentionally imperfect for AI/code-review evaluation.
 
 ## Run
 
@@ -51,4 +50,3 @@ GET /api/vehicles/:id
 npm test
 ```
 
-Tests are intentionally partial. They confirm a few happy paths but skip several edge cases.
