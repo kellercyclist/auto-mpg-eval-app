@@ -9,11 +9,9 @@ npm install
 npm start
 ```
 
-Open:
-
-```text
+## Open:
+text
 http://localhost:3000
-```
 
 ## API
 

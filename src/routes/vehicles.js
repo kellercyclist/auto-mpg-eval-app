@@ -6,9 +6,11 @@ const router = express.Router();
 router.get('/', (req, res) => {
   const { search, q, minMpg, maxMpg } = req.query;
 
-  // Subtle inconsistency: docs mention q, UI sends search, API accepts both but prioritizes search.
   if (search || q) {
-    return res.json({ data: vehicleService.searchVehicles(search || q) });
+    const result = vehicleService.searchVehicles(search || q);
+    const response = { data: result.data };
+    if (result.matchInfo) response.matchInfo = result.matchInfo;
+    return res.json(response);
   }
 
   if (minMpg || maxMpg) {

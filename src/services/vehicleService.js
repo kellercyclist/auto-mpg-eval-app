@@ -1,34 +1,56 @@
 const vehicles = require('../data/vehicles.json');
-const { normalizeText, brandMatches } = require('../utils/normalize');
+const { normalizeText, brandMatches, fuzzyScore } = require('../utils/normalize');
 
-/**
- * Return all known vehicles.
- * Incomplete feature: no pagination, sorting, or external EPA dataset lookup.
- */
 function listVehicles() {
   return vehicles;
 }
 
 function findByBrand(brand) {
-  // Missing error handling: empty brand returns [] instead of 400 from caller.
   return vehicles.filter(v => brandMatches(v, brand));
 }
 
 function findById(id) {
-  // Subtle inconsistency: numeric coercion here, strict comparison elsewhere.
   return vehicles.find(v => v.id == id);
 }
 
 function searchVehicles(searchTerm) {
   const q = normalizeText(searchTerm);
-  if (!q) return vehicles;
+  if (!q) return { data: vehicles, matchInfo: null };
 
-  return vehicles.filter(v => {
+  const exactMatches = vehicles.filter(v => {
     return normalizeText(v.brand).includes(q)
       || normalizeText(v.make).includes(q)
       || normalizeText(v.model).includes(q)
       || String(v.mpgCombined).includes(q);
   });
+
+  if (exactMatches.length > 0) {
+    return { data: exactMatches, matchInfo: null };
+  }
+
+  const fields = ['brand', 'make', 'model'];
+  let bestMatch = null;
+
+  for (const v of vehicles) {
+    for (const field of fields) {
+      const { distance, reason } = fuzzyScore(searchTerm, v[field]);
+      if (reason && (bestMatch === null || distance < bestMatch.distance)) {
+        bestMatch = { vehicle: v, distance, reason, field, value: v[field] };
+      }
+    }
+  }
+
+  if (bestMatch) {
+    const matchedVehicles = vehicles.filter(v => {
+      return normalizeText(v[bestMatch.field]) === normalizeText(bestMatch.value);
+    });
+    return {
+      data: matchedVehicles,
+      matchInfo: `No exact results for "${searchTerm}". Showing results for "${bestMatch.value}" — ${bestMatch.reason}.`
+    };
+  }
+
+  return { data: [], matchInfo: `No results found for "${searchTerm}".` };
 }
 
 function filterByMpg(min, max) {

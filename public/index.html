@@ -15,14 +15,22 @@
   <input id="q" placeholder="Toyota, Civic, 30" />
   <button onclick="search()">Search</button>
   <button onclick="brands()">List brands</button>
+  <p id="matchInfo" style="color: #b45309; font-style: italic; display: none;"></p>
   <pre id="output">Results show here.</pre>
 
   <script>
     async function search() {
       const q = document.getElementById('q').value;
-      // Subtle inconsistency: UI calls ?search= while docs mention ?q=
       const res = await fetch('/api/vehicles?search=' + encodeURIComponent(q));
-      document.getElementById('output').textContent = JSON.stringify(await res.json(), null, 2);
+      const json = await res.json();
+      const infoEl = document.getElementById('matchInfo');
+      if (json.matchInfo) {
+        infoEl.textContent = json.matchInfo;
+        infoEl.style.display = 'block';
+      } else {
+        infoEl.style.display = 'none';
+      }
+      document.getElementById('output').textContent = JSON.stringify(json, null, 2);
     }
     async function brands() {
       const res = await fetch('/api/brands');
